@@ -7,7 +7,7 @@ import { useAccount } from "@/components/ceumo-session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { pageHead } from "@/lib/ceumo-query";
-import { money } from "@/lib/ceumo-rules";
+import { money, todayISO } from "@/lib/ceumo-rules";
 import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/mensalidade")({
   head: () => pageHead("Mensalidade", "Acompanhe sua contribuição mensal para a casa CEUMO."),
@@ -33,6 +33,18 @@ function Dues() {
       const res = await req;
       if (res.error) throw res.error;
       return res.data;
+    },
+  });
+  const pix = useQuery({
+    queryKey: ["ceumo-pix"],
+    queryFn: async () => {
+      const res = await supabase
+        .from("configuracoes")
+        .select("valor")
+        .eq("chave", "pix_chave")
+        .maybeSingle();
+      if (res.error) throw res.error;
+      return res.data?.valor ?? "";
     },
   });
   const people = useQuery({
@@ -62,15 +74,13 @@ function Dues() {
       setMessage("Confira a pessoa, o valor e o vencimento.");
       return;
     }
-    const { error } = await supabase
-      .from("mensalidades")
-      .insert({
-        user_id: user,
-        competencia: `${due.slice(0, 7)}-01`,
-        valor: Number(value),
-        vencimento: due,
-        registrado_por: account.user?.id ?? null,
-      });
+    const { error } = await supabase.from("mensalidades").insert({
+      user_id: user,
+      competencia: `${due.slice(0, 7)}-01`,
+      valor: Number(value),
+      vencimento: due,
+      registrado_por: account.user?.id ?? null,
+    });
     setMessage(
       error
         ? "Não foi possível salvar. Verifique se a mensalidade já existe."
@@ -115,7 +125,7 @@ function Dues() {
                 <span className="pill">
                   {r.status === "paga"
                     ? "Paga"
-                    : r.vencimento < new Date().toISOString().slice(0, 10)
+                    : r.vencimento < todayISO()
                       ? "Atrasada"
                       : "Em aberto"}
                 </span>
@@ -170,9 +180,21 @@ function Dues() {
               </div>
             </section>
           )}
-          <p className="prose-copy">
-            Pix e cartão serão disponibilizados após a configuração dos pagamentos da casa.
-          </p>
+          {pix.data ? (
+            <div className="notice">
+              <Wallet size={19} />
+              <div>
+                <strong>Pague pelo Pix da casa</strong>
+                <p>
+                  Chave: {pix.data}. Depois de pagar, avise o setor de mensalidades para registrar.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="prose-copy">
+              Pix e cartão serão disponibilizados após a configuração dos pagamentos da casa.
+            </p>
+          )}
         </>
       )}
       {message && (

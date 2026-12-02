@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/ceumo-query";
 import { normalizePhone } from "@/lib/ceumo-rules";
+import { visibleAdminTools } from "@/lib/ceumo-admin";
 export const Route = createFileRoute("/entrar")({
   head: () =>
     pageHead(
@@ -87,6 +88,11 @@ function Login() {
           </div>
           {account.profile.status === "ativo" && (
             <div className="form-stack mt-5">
+              {visibleAdminTools(account.has).length > 0 && (
+                <Button asChild>
+                  <Link to="/admin">Administração da casa</Link>
+                </Button>
+              )}
               <Button asChild variant="outline">
                 <Link to="/medium">Minha ficha</Link>
               </Button>
@@ -126,7 +132,13 @@ function Login() {
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
               />
-              Li e aceito o aviso de privacidade.
+              <span>
+                Li e aceito o{" "}
+                <Link to="/privacidade" className="underline">
+                  aviso de privacidade
+                </Link>
+                .
+              </span>
             </label>
             <Button disabled={busy || !consent || name.trim().length < 2} onClick={register}>
               Concluir cadastro

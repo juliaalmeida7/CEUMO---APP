@@ -6,22 +6,14 @@ import { CeumoShell } from "@/components/ceumo-shell";
 import { useAccount } from "@/components/ceumo-session";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/ceumo-query";
+import { permissionLabels } from "@/lib/ceumo-rules";
 import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/admin/atribuicoes")({
   head: () =>
     pageHead("Atribuições", "Administração protegida das atribuições dos médiuns do CEUMO."),
   component: Assignments,
 });
-const permissions = [
-  ["acesso_total", "Acesso total"],
-  ["aprovar_medium", "Aprovar médiuns"],
-  ["ficha_todos", "Fichas dos médiuns"],
-  ["setor_cantina", "Cantina"],
-  ["setor_mensalidade", "Mensalidades"],
-  ["setor_info", "Informações e história"],
-  ["ver_custos", "Ver custos"],
-  ["setor_camb_escala", "Escala dos cambonos"],
-] as const;
+const permissions = Object.entries(permissionLabels);
 function Assignments() {
   const account = useAccount();
   const query = useQueryClient();
@@ -60,7 +52,7 @@ function Assignments() {
     void query.invalidateQueries({ queryKey: ["ceumo-admin-roles", target] });
   }
   return (
-    <CeumoShell title="Atribuições">
+    <CeumoShell title="Atribuições" back="/admin">
       {!allowed ? (
         <div className="empty-state">
           <ShieldCheck />

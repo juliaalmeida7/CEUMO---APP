@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CeumoShell } from "@/components/ceumo-shell";
 import { publicDataOptions, pageHead } from "@/lib/ceumo-query";
-import { dateLabel } from "@/lib/ceumo-rules";
+import { dateLabel, todayISO } from "@/lib/ceumo-rules";
 import { useAccount } from "@/components/ceumo-session";
 import { EventEditor } from "@/components/ceumo-event-editor";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,7 +20,10 @@ export const Route = createFileRoute("/calendario")({
 });
 function CalendarPage() {
   const { data } = useSuspenseQuery(publicDataOptions);
-  const [month, setMonth] = useState(new Date(2026, 11, 1));
+  const today = todayISO();
+  const [month, setMonth] = useState(
+    () => new Date(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, 1),
+  );
   const [selected, setSelected] = useState<number | null>(null);
   const account = useAccount();
   const privateEvents = useQuery({
@@ -75,7 +78,7 @@ function CalendarPage() {
               <Button
                 key={d}
                 variant="ghost"
-                className={`day ${selected === d ? "selected" : ""} ${prefix === "2026-12" && d === 2 ? "today" : ""}`}
+                className={`day ${selected === d ? "selected" : ""} ${`${prefix}-${String(d).padStart(2, "0")}` === today ? "today" : ""}`}
                 aria-label={`${d} de ${month.toLocaleDateString("pt-BR", { month: "long" })}${found ? ", com evento" : ""}`}
                 aria-pressed={selected === d}
                 onClick={() => setSelected(selected === d ? null : d)}
@@ -91,7 +94,7 @@ function CalendarPage() {
             <i className="day-dot" />
             Encontro da casa
           </span>
-          <span>Datas de 2027 a confirmar</span>
+          <span>Novas datas são anunciadas pela casa</span>
         </div>
       </section>
       <div className="section-head">

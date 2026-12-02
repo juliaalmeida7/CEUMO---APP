@@ -7,7 +7,7 @@ import { useAccount } from "@/components/ceumo-session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { publicDataOptions, pageHead } from "@/lib/ceumo-query";
-import { money, canOrder } from "@/lib/ceumo-rules";
+import { money, canOrder, todayISO } from "@/lib/ceumo-rules";
 import { supabase } from "@/integrations/supabase/client";
 import { MenuEditor } from "@/components/ceumo-menu-editor";
 export const Route = createFileRoute("/cantina")({
@@ -19,6 +19,12 @@ export const Route = createFileRoute("/cantina")({
     ),
   component: Cantina,
 });
+const orderStatus: Record<string, string> = {
+  recebido: "Recebido",
+  preparando: "Preparando",
+  entregue: "Entregue",
+  cancelado: "Cancelado",
+};
 function Cantina() {
   const { data } = useSuspenseQuery(publicDataOptions);
   const account = useAccount();
@@ -28,7 +34,9 @@ function Cantina() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [tab, setTab] = useState("menu");
-  const next = data.events.find((e) => e.cantina_aberta && e.data >= "2026-12-02");
+  const [method, setMethod] = useState<"pagar_retirada" | "pix_antecipado">("pagar_retirada");
+  const pix = data.config.find((c) => c.chave === "pix_chave")?.valor ?? "";
+  const next = data.events.find((e) => e.cantina_aberta && e.data >= todayISO());
   const start = next?.hora_inicio ? `${next.data}T${next.hora_inicio}-03:00` : null;
   const open = canOrder(start, !!next?.cantina_aberta);
   const total = data.menu.reduce((s, i) => s + i.preco * (quantities[i.id] ?? 0), 0);
@@ -87,7 +95,7 @@ function Cantina() {
     const { error } = await supabase.rpc("place_cantina_order", {
       p_evento: next.id,
       p_nome: name || account.profile?.nome || "",
-      p_metodo: "pagar_retirada",
+      p_metodo: pix ? method : "pagar_retirada",
       p_itens: Object.entries(quantities)
         .filter(([, q]) => q > 0)
         .map(([id, q]) => ({ item_id: id, qtd: q })),
@@ -97,12 +105,16 @@ function Cantina() {
       setMessage(error.message);
       return;
     }
-    setMessage("Pedido recebido! Você paga ao retirar.");
+    setMessage(
+      pix && method === "pix_antecipado"
+        ? `Pedido recebido! Envie o Pix para a chave ${pix} e mostre o comprovante na retirada.`
+        : "Pedido recebido! Você paga ao retirar.",
+    );
     setQuantities({});
     void query.invalidateQueries({ queryKey: ["ceumo-orders"] });
   }
-  async function updateStatus(id: string, status: string) {
-    const { error } = await supabase.from("cantina_pedidos").update({ status }).eq("id", id);
+  async function updateStatus(id: string, values: { status?: string; pagamento_status?: string }) {
+    const { error } = await supabase.from("cantina_pedidos").update(values).eq("id", id);
     setMessage(error ? "Não foi possível atualizar." : "Pedido atualizado.");
     void query.invalidateQueries({ queryKey: ["ceumo-orders"] });
   }
@@ -189,7 +201,25 @@ function Cantina() {
                   onChange={(e) => setName(e.target.value)}
                 />
               </label>
-              <p className="prose-copy">Pagamento ao retirar · Pix ainda não disponível.</p>
+              {pix ? (
+                <label>
+                  Pagamento
+                  <select
+                    className="min-h-11 rounded-md border bg-background px-3"
+                    value={method}
+                    onChange={(e) =>
+                      setMethod(
+                        e.target.value === "pix_antecipado" ? "pix_antecipado" : "pagar_retirada",
+                      )
+                    }
+                  >
+                    <option value="pagar_retirada">Pagar ao retirar</option>
+                    <option value="pix_antecipado">{`Pix antecipado (chave: ${pix})`}</option>
+                  </select>
+                </label>
+              ) : (
+                <p className="prose-copy">Pagamento ao retirar · Pix ainda não disponível.</p>
+              )}
               <Button
                 disabled={
                   busy ||
@@ -220,14 +250,32 @@ function Cantina() {
                   </p>
                 ))}
                 <p className="prose-copy">
-                  {money(o.total)} · {o.status} · {o.pagamento_status}
+                  {money(o.total)} · {orderStatus[o.status] ?? o.status} ·{" "}
+                  {o.pagamento_status === "pago"
+                    ? "Pago"
+                    : o.forma_pagamento === "pix_antecipado"
+                      ? "Pix a confirmar"
+                      : "Paga na retirada"}
                 </p>
                 {account.has("setor_cantina") && (
                   <div className="flex flex-wrap gap-2 mt-3">
-                    <Button variant="outline" onClick={() => updateStatus(o.id, "preparando")}>
+                    <Button
+                      variant="outline"
+                      onClick={() => updateStatus(o.id, { status: "preparando" })}
+                    >
                       Preparando
                     </Button>
-                    <Button onClick={() => updateStatus(o.id, "entregue")}>Entregue</Button>
+                    <Button onClick={() => updateStatus(o.id, { status: "entregue" })}>
+                      Entregue
+                    </Button>
+                    {o.pagamento_status !== "pago" && (
+                      <Button
+                        variant="outline"
+                        onClick={() => updateStatus(o.id, { pagamento_status: "pago" })}
+                      >
+                        Pagamento recebido
+                      </Button>
+                    )}
                   </div>
                 )}
               </article>

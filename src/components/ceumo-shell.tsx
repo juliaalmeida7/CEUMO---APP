@@ -2,7 +2,15 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { Home, CalendarDays, MessageCircle, UserRound, ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-export function CeumoShell({ children, title }: { children: ReactNode; title?: string }) {
+export function CeumoShell({
+  children,
+  title,
+  back = "/",
+}: {
+  children: ReactNode;
+  title?: string;
+  back?: "/" | "/admin";
+}) {
   const path = useLocation().pathname;
   return (
     <div className="app-shell">
@@ -26,7 +34,10 @@ export function CeumoShell({ children, title }: { children: ReactNode; title?: s
         {title && (
           <div className="back-heading">
             <Button asChild variant="ghost" size="icon">
-              <Link to="/" aria-label="Voltar ao início">
+              <Link
+                to={back}
+                aria-label={back === "/" ? "Voltar ao início" : "Voltar à administração"}
+              >
                 <ArrowLeft />
               </Link>
             </Button>

@@ -11,14 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AvisosRouteImport } from './routes/avisos'
 import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as CantinaRouteImport } from './routes/cantina'
 import { Route as ConsultasRouteImport } from './routes/consultas'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as InformacoesRouteImport } from './routes/informacoes'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as AuthenticatedMediumRouteImport } from './routes/_authenticated/medium'
 import { Route as AuthenticatedMensalidadeRouteImport } from './routes/_authenticated/mensalidade'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAtribuicoesRouteImport } from './routes/_authenticated/admin/atribuicoes'
+import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authenticated/admin/auditoria'
+import { Route as AuthenticatedAdminConfiguracoesRouteImport } from './routes/_authenticated/admin/configuracoes'
+import { Route as AuthenticatedAdminEscalaRouteImport } from './routes/_authenticated/admin/escala'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -27,6 +33,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AvisosRoute = AvisosRouteImport.update({
+  id: '/avisos',
+  path: '/avisos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CalendarioRoute = CalendarioRouteImport.update({
@@ -54,104 +65,165 @@ const InformacoesRoute = InformacoesRouteImport.update({
   path: '/informacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedMediumRoute = AuthenticatedMediumRouteImport.update({
   id: '/medium',
   path: '/medium',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedMensalidadeRoute =
-  AuthenticatedMensalidadeRouteImport.update({
-    id: '/mensalidade',
-    path: '/mensalidade',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAdminAtribuicoesRoute =
-  AuthenticatedAdminAtribuicoesRouteImport.update({
-    id: '/admin/atribuicoes',
-    path: '/admin/atribuicoes',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
+const AuthenticatedMensalidadeRoute = AuthenticatedMensalidadeRouteImport.update({
+  id: '/mensalidade',
+  path: '/mensalidade',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminAtribuicoesRoute = AuthenticatedAdminAtribuicoesRouteImport.update({
+  id: '/admin/atribuicoes',
+  path: '/admin/atribuicoes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminAuditoriaRoute = AuthenticatedAdminAuditoriaRouteImport.update({
+  id: '/admin/auditoria',
+  path: '/admin/auditoria',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminConfiguracoesRoute = AuthenticatedAdminConfiguracoesRouteImport.update({
+  id: '/admin/configuracoes',
+  path: '/admin/configuracoes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminEscalaRoute = AuthenticatedAdminEscalaRouteImport.update({
+  id: '/admin/escala',
+  path: '/admin/escala',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/avisos': typeof AvisosRoute
   '/calendario': typeof CalendarioRoute
   '/cantina': typeof CantinaRoute
   '/consultas': typeof ConsultasRoute
   '/entrar': typeof EntrarRoute
   '/informacoes': typeof InformacoesRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/medium': typeof AuthenticatedMediumRoute
   '/mensalidade': typeof AuthenticatedMensalidadeRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/atribuicoes': typeof AuthenticatedAdminAtribuicoesRoute
+  '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
+  '/admin/configuracoes': typeof AuthenticatedAdminConfiguracoesRoute
+  '/admin/escala': typeof AuthenticatedAdminEscalaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/avisos': typeof AvisosRoute
   '/calendario': typeof CalendarioRoute
   '/cantina': typeof CantinaRoute
   '/consultas': typeof ConsultasRoute
   '/entrar': typeof EntrarRoute
   '/informacoes': typeof InformacoesRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/medium': typeof AuthenticatedMediumRoute
   '/mensalidade': typeof AuthenticatedMensalidadeRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/atribuicoes': typeof AuthenticatedAdminAtribuicoesRoute
+  '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
+  '/admin/configuracoes': typeof AuthenticatedAdminConfiguracoesRoute
+  '/admin/escala': typeof AuthenticatedAdminEscalaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/avisos': typeof AvisosRoute
   '/calendario': typeof CalendarioRoute
   '/cantina': typeof CantinaRoute
   '/consultas': typeof ConsultasRoute
   '/entrar': typeof EntrarRoute
   '/informacoes': typeof InformacoesRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/_authenticated/medium': typeof AuthenticatedMediumRoute
   '/_authenticated/mensalidade': typeof AuthenticatedMensalidadeRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/atribuicoes': typeof AuthenticatedAdminAtribuicoesRoute
+  '/_authenticated/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
+  '/_authenticated/admin/configuracoes': typeof AuthenticatedAdminConfiguracoesRoute
+  '/_authenticated/admin/escala': typeof AuthenticatedAdminEscalaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/avisos'
     | '/calendario'
     | '/cantina'
     | '/consultas'
     | '/entrar'
     | '/informacoes'
+    | '/privacidade'
     | '/medium'
     | '/mensalidade'
+    | '/admin/'
     | '/admin/atribuicoes'
+    | '/admin/auditoria'
+    | '/admin/configuracoes'
+    | '/admin/escala'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/avisos'
     | '/calendario'
     | '/cantina'
     | '/consultas'
     | '/entrar'
     | '/informacoes'
+    | '/privacidade'
     | '/medium'
     | '/mensalidade'
+    | '/admin'
     | '/admin/atribuicoes'
+    | '/admin/auditoria'
+    | '/admin/configuracoes'
+    | '/admin/escala'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/avisos'
     | '/calendario'
     | '/cantina'
     | '/consultas'
     | '/entrar'
     | '/informacoes'
+    | '/privacidade'
     | '/_authenticated/medium'
     | '/_authenticated/mensalidade'
+    | '/_authenticated/admin/'
     | '/_authenticated/admin/atribuicoes'
+    | '/_authenticated/admin/auditoria'
+    | '/_authenticated/admin/configuracoes'
+    | '/_authenticated/admin/escala'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AvisosRoute: typeof AvisosRoute
   CalendarioRoute: typeof CalendarioRoute
   CantinaRoute: typeof CantinaRoute
   ConsultasRoute: typeof ConsultasRoute
   EntrarRoute: typeof EntrarRoute
   InformacoesRoute: typeof InformacoesRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -168,6 +240,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/avisos': {
+      id: '/avisos'
+      path: '/avisos'
+      fullPath: '/avisos'
+      preLoaderRoute: typeof AvisosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/calendario': {
@@ -205,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InformacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/medium': {
       id: '/_authenticated/medium'
       path: '/medium'
@@ -219,11 +305,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMensalidadeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/admin/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/atribuicoes': {
       id: '/_authenticated/admin/atribuicoes'
       path: '/admin/atribuicoes'
       fullPath: '/admin/atribuicoes'
       preLoaderRoute: typeof AuthenticatedAdminAtribuicoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/auditoria': {
+      id: '/_authenticated/admin/auditoria'
+      path: '/admin/auditoria'
+      fullPath: '/admin/auditoria'
+      preLoaderRoute: typeof AuthenticatedAdminAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/configuracoes': {
+      id: '/_authenticated/admin/configuracoes'
+      path: '/admin/configuracoes'
+      fullPath: '/admin/configuracoes'
+      preLoaderRoute: typeof AuthenticatedAdminConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/escala': {
+      id: '/_authenticated/admin/escala'
+      path: '/admin/escala'
+      fullPath: '/admin/escala'
+      preLoaderRoute: typeof AuthenticatedAdminEscalaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
   }
@@ -232,13 +346,21 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedMediumRoute: typeof AuthenticatedMediumRoute
   AuthenticatedMensalidadeRoute: typeof AuthenticatedMensalidadeRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminAtribuicoesRoute: typeof AuthenticatedAdminAtribuicoesRoute
+  AuthenticatedAdminAuditoriaRoute: typeof AuthenticatedAdminAuditoriaRoute
+  AuthenticatedAdminConfiguracoesRoute: typeof AuthenticatedAdminConfiguracoesRoute
+  AuthenticatedAdminEscalaRoute: typeof AuthenticatedAdminEscalaRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMediumRoute: AuthenticatedMediumRoute,
   AuthenticatedMensalidadeRoute: AuthenticatedMensalidadeRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminAtribuicoesRoute: AuthenticatedAdminAtribuicoesRoute,
+  AuthenticatedAdminAuditoriaRoute: AuthenticatedAdminAuditoriaRoute,
+  AuthenticatedAdminConfiguracoesRoute: AuthenticatedAdminConfiguracoesRoute,
+  AuthenticatedAdminEscalaRoute: AuthenticatedAdminEscalaRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -247,11 +369,13 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AvisosRoute: AvisosRoute,
   CalendarioRoute: CalendarioRoute,
   CantinaRoute: CantinaRoute,
   ConsultasRoute: ConsultasRoute,
   EntrarRoute: EntrarRoute,
   InformacoesRoute: InformacoesRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

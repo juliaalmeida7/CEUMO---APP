@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { CeumoShell } from "@/components/ceumo-shell";
@@ -86,6 +86,9 @@ function Information() {
             Seus dados são usados somente para seu atendimento e a organização da casa. Não
             compartilhamos informações religiosas. Você pode solicitar a exclusão da sua conta.
           </p>
+          <Link to="/privacidade" className="eyebrow underline mt-2 inline-block">
+            Ler o aviso de privacidade
+          </Link>
         </div>
       </div>
     </CeumoShell>

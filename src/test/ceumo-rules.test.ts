@@ -4,6 +4,9 @@ import {
   consultationWednesday,
   canAccessMedium,
   normalizePhone,
+  todayISO,
+  whatsappDigits,
+  auditLabel,
 } from "@/lib/ceumo-rules";
 describe("Regras da casa CEUMO", () => {
   it("permite pedidos exatamente duas horas antes e bloqueia depois do prazo", () => {
@@ -42,6 +45,18 @@ describe("Regras da casa CEUMO", () => {
     expect(
       canOrder("2026-12-02T19:30:00-03:00", true, Date.parse("2026-12-02T17:30:01-03:00")),
     ).toBe(false);
+  });
+  it("usa o fuso de São Paulo para a data de hoje", () => {
+    expect(todayISO(new Date("2026-12-03T02:30:00Z"))).toBe("2026-12-02");
+    expect(todayISO(new Date("2026-12-03T03:30:00Z"))).toBe("2026-12-03");
+  });
+  it("guarda o WhatsApp só com dígitos e DDI", () => {
+    expect(whatsappDigits("(22) 99765-8242")).toBe("5522997658242");
+    expect(whatsappDigits("abc")).toBe(null);
+  });
+  it("descreve as ações da auditoria", () => {
+    expect(auditLabel("conceder:setor_cantina")).toBe("Concedeu a atribuição “Cantina”");
+    expect(auditLabel("primeira_gira")).toBe("Confirmou a primeira gira");
   });
   it("encerra pedidos de desenvolvimento às 14h30 para sessão das 16h30", () => {
     expect(

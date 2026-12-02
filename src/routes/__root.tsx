@@ -13,26 +13,23 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SessionProvider } from "@/components/ceumo-session";
+import { CeumoShell } from "@/components/ceumo-shell";
+import { Button } from "@/components/ui/button";
+import { Compass, CloudOff } from "lucide-react";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
+    <CeumoShell>
+      <div className="empty-state">
+        <Compass size={34} strokeWidth={1.4} />
+        <span className="eyebrow">ERRO 404</span>
+        <h1 className="page-heading mt-2">Página não encontrada</h1>
+        <p>O endereço que você abriu não existe ou mudou de lugar.</p>
+        <Button asChild className="mt-4">
+          <Link to="/">Voltar ao início</Link>
+        </Button>
       </div>
-    </div>
+    </CeumoShell>
   );
 }
 
@@ -44,39 +41,33 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
+    <div className="app-shell">
+      <main className="page-body">
+        <div className="empty-state">
+          <CloudOff size={34} strokeWidth={1.4} />
+          <h1 className="page-heading">Esta página não carregou</h1>
+          <p>Algo deu errado do nosso lado. Tente novamente ou volte ao início.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <Button
+              onClick={() => {
+                void router.invalidate();
+                reset();
+              }}
+            >
+              Tentar novamente
+            </Button>
+            <Button asChild variant="outline">
+              <a href="/">Voltar ao início</a>
+            </Button>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
@@ -85,6 +76,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "CEUMO · Nossa casa" },
       { name: "description", content: "Fé, acolhimento e comunidade no CEUMO." },
       { name: "author", content: "CEUMO" },
+      { name: "theme-color", content: "#4a0408" },
       { property: "og:title", content: "CEUMO · Nossa casa" },
       { property: "og:description", content: "Fé, acolhimento e comunidade no CEUMO." },
       { property: "og:type", content: "website" },
